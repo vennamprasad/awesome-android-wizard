@@ -175,7 +175,18 @@ class AwesomeWizardDialog(private val project: Project?) : DialogWrapper(project
                 indicator.fraction = 0.2
                 indicator.text = "Scaffolding directory structure..."
 
-                val generatedDir = ProjectGenerator.generate(model)
+                val generatedDir = try {
+                    ProjectGenerator.generate(model)
+                } catch (e: Exception) {
+                    com.intellij.openapi.application.ApplicationManager.getApplication().invokeLater {
+                        Messages.showErrorDialog(
+                            project,
+                            "Could not generate the project at:\n${model.projectLocation}\n\n${e.message ?: e.javaClass.simpleName}",
+                            "Project Generation Failed"
+                        )
+                    }
+                    return
+                }
 
                 indicator.fraction = 0.7
                 indicator.text = "Configuring Gradle build files and dependencies..."

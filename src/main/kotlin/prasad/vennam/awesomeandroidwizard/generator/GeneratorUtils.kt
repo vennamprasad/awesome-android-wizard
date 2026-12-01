@@ -3,6 +3,8 @@ package prasad.vennam.awesomeandroidwizard.generator
 import prasad.vennam.awesomeandroidwizard.model.ArchitectureAuditor
 import prasad.vennam.awesomeandroidwizard.model.DiFramework
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardOpenOption
 
 /**
  * Common result contract for all module and slice generators.
@@ -25,7 +27,7 @@ object GeneratorUtils {
     fun createFile(directory: File, fileName: String, content: String): File {
         directory.mkdirs()
         val file = File(directory, fileName)
-        file.writeText(content)
+        Files.writeString(file.toPath(), content, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)
         return file
     }
 

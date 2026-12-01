@@ -4,9 +4,76 @@ import org.junit.Assert.*
 import org.junit.Test
 import prasad.vennam.awesomeandroidwizard.model.*
 import prasad.vennam.awesomeandroidwizard.ui.steps.*
+import java.awt.Component
+import java.awt.Container
 import java.awt.GraphicsEnvironment
+import javax.swing.AbstractButton
 
 class WizardStepSynchronizationTest {
+
+    @Test
+    fun testArchitectureSwitchPreservesManualModuleAndFeatureSelections() {
+        val selectedModules = mutableSetOf("core:model", "core:ui")
+        val selectedFeatures = mutableSetOf("home", "profile")
+        val expectedModules = selectedModules.toSet()
+        val expectedFeatures = selectedFeatures.toSet()
+        val model = WizardModel(
+            archetype = ArchetypeBlueprint.CUSTOM,
+            selectedCoreModules = selectedModules,
+            featureModules = selectedFeatures
+        )
+        val step = ArchitectureStep(model)
+
+        findButton(step, "Single Module").doClick()
+        findButton(step, "Modular Clean Architecture").doClick()
+
+        assertEquals(expectedModules, model.selectedCoreModules)
+        assertEquals(expectedFeatures, model.featureModules)
+    }
+
+    @Test
+    fun testManualArchitectureModuleAndFeatureEditsMarkArchetypeCustom() {
+        val model = WizardModel()
+        val step = ArchitectureStep(model)
+
+        findButton(step, "Modular Feature-First").doClick()
+        assertEquals(ArchetypeBlueprint.CUSTOM, model.archetype)
+
+        model.archetype = ArchetypeBlueprint.STARTUP
+        findButton(step, ":core:model").doClick()
+        assertEquals(ArchetypeBlueprint.CUSTOM, model.archetype)
+
+        model.archetype = ArchetypeBlueprint.STARTUP
+        findButton(step, "+search").doClick()
+        assertEquals(ArchetypeBlueprint.CUSTOM, model.archetype)
+
+        model.archetype = ArchetypeBlueprint.STARTUP
+        findButton(step, "Use Gradle Convention Plugins").doClick()
+        assertEquals(ArchetypeBlueprint.CUSTOM, model.archetype)
+    }
+
+    @Test
+    fun testManualDevOpsEditsMarkArchetypeCustom() {
+        val model = WizardModel()
+        val step = ProjectBasicsStep(model)
+
+        findButton(step, "Scaffold GitHub Actions CI").doClick()
+        assertEquals(ArchetypeBlueprint.CUSTOM, model.archetype)
+
+        model.archetype = ArchetypeBlueprint.STARTUP
+        findButton(step, "Configure Detekt").doClick()
+        assertEquals(ArchetypeBlueprint.CUSTOM, model.archetype)
+    }
+
+    private fun findButton(container: Container, text: String): AbstractButton =
+        descendants(container)
+            .filterIsInstance<AbstractButton>()
+            .first { it.text.contains(text) }
+
+    private fun descendants(container: Container): List<Component> =
+        container.components.flatMap { component ->
+            listOf(component) + if (component is Container) descendants(component) else emptyList()
+        }
 
     @Test
     fun testArchetypeSynchronizationAcrossSteps() {

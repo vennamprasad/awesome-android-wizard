@@ -125,8 +125,14 @@ class ProjectBasicsStep(private val model: WizardModel) : JPanel(BorderLayout())
         gbc.gridx = 0; gbc.gridy = 7; gbc.gridwidth = 2
         val devOpsPanel = JPanel(GridLayout(1, 2, 4, 4))
         devOpsPanel.border = BorderFactory.createTitledBorder("DevOps & Code Quality")
-        ciCheckBox.addActionListener { model.generateCiWorkflow = ciCheckBox.isSelected }
-        detektCheckBox.addActionListener { model.generateDetekt = detektCheckBox.isSelected }
+        ciCheckBox.addActionListener {
+            model.generateCiWorkflow = ciCheckBox.isSelected
+            model.archetype = ArchetypeBlueprint.CUSTOM
+        }
+        detektCheckBox.addActionListener {
+            model.generateDetekt = detektCheckBox.isSelected
+            model.archetype = ArchetypeBlueprint.CUSTOM
+        }
         devOpsPanel.add(ciCheckBox)
         devOpsPanel.add(detektCheckBox)
         formPanel.add(devOpsPanel, gbc)

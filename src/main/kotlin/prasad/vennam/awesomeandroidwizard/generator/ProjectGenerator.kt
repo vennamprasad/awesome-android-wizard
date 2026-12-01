@@ -6,15 +6,77 @@ import prasad.vennam.awesomeandroidwizard.generator.templates.RootFilesTemplate
 import prasad.vennam.awesomeandroidwizard.generator.templates.VersionCatalogTemplate
 import prasad.vennam.awesomeandroidwizard.model.WizardModel
 import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import java.util.UUID
 
 object ProjectGenerator {
 
     fun generate(model: WizardModel): File {
-        model.ensureCoreModuleDependencies()
-        val rootDir = File(model.projectLocation)
-        if (!rootDir.exists()) {
-            rootDir.mkdirs()
+        val rootDir = File(model.projectLocation).canonicalFile
+        require(!rootDir.exists() || rootDir.isDirectory) {
+            "Project location must be a directory: ${rootDir.absolutePath}"
         }
+        if (rootDir.exists()) {
+            require(rootDir.listFiles()?.isEmpty() == true) {
+                "Project directory must be empty to prevent overwriting existing files: ${rootDir.absolutePath}"
+            }
+        }
+        val destinationPermissions = if (rootDir.exists()) {
+            try {
+                Files.getPosixFilePermissions(rootDir.toPath())
+            } catch (_: UnsupportedOperationException) {
+                null
+            }
+        } else {
+            null
+        }
+        val parentDir = rootDir.parentFile
+            ?: throw IllegalArgumentException("Project location must have a parent directory: ${rootDir.absolutePath}")
+        if (!parentDir.exists()) {
+            require(parentDir.mkdirs()) {
+                "Could not create parent directory: ${parentDir.absolutePath}"
+            }
+        }
+        require(parentDir.isDirectory) {
+            "Project parent path must be a directory: ${parentDir.absolutePath}"
+        }
+
+        val stagingDir = File(parentDir, ".awesome-android-${UUID.randomUUID()}")
+        require(stagingDir.mkdir()) {
+            "Could not create temporary project directory: ${stagingDir.absolutePath}"
+        }
+        var removedEmptyDestination = false
+        try {
+            generateInto(model, stagingDir)
+            if (rootDir.exists()) {
+                require(!Files.isSymbolicLink(rootDir.toPath()) && rootDir.isDirectory && rootDir.listFiles()?.isEmpty() == true) {
+                    "Project directory must be empty to prevent overwriting existing files: ${rootDir.absolutePath}"
+                }
+                destinationPermissions?.let { Files.setPosixFilePermissions(stagingDir.toPath(), it) }
+                Files.delete(rootDir.toPath())
+                removedEmptyDestination = true
+            }
+            Files.move(stagingDir.toPath(), rootDir.toPath())
+            return rootDir
+        } catch (failure: Throwable) {
+            if (stagingDir.exists() && !stagingDir.deleteRecursively()) {
+                failure.addSuppressed(IOException("Could not remove temporary project directory: ${stagingDir.absolutePath}"))
+            }
+            if (removedEmptyDestination && !rootDir.exists()) {
+                try {
+                    val restoredDestination = Files.createDirectory(rootDir.toPath())
+                    destinationPermissions?.let { Files.setPosixFilePermissions(restoredDestination, it) }
+                } catch (restoreFailure: IOException) {
+                    failure.addSuppressed(restoreFailure)
+                }
+            }
+            throw failure
+        }
+    }
+
+    private fun generateInto(model: WizardModel, rootDir: File): File {
+        model.ensureCoreModuleDependencies()
 
         // 1. Root files
         createFile(rootDir, "settings.gradle.kts", RootFilesTemplate.generateSettingsGradle(model))

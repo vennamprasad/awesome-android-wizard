@@ -103,15 +103,15 @@ class ProjectValidatorTest {
         val newTargetDir = File(tempParent, "awesome_test_new_project_${System.currentTimeMillis()}")
         assertTrue(ProjectValidator.validateProjectLocation(newTargetDir.absolutePath).isValid)
 
-        // Existing directory with files produces warning
+        // Existing directory with files is rejected to prevent overwrites
         val existingNonEmptyDir = File(tempParent, "awesome_test_existing_${System.currentTimeMillis()}").apply {
             mkdirs()
             File(this, "dummy.txt").writeText("hello")
         }
         try {
-            val warnRes = ProjectValidator.validateProjectLocation(existingNonEmptyDir.absolutePath)
-            assertTrue(warnRes.isWarning)
-            assertTrue((warnRes as ProjectValidator.ValidationResult.Warning).message.contains("not empty"))
+            val result = ProjectValidator.validateProjectLocation(existingNonEmptyDir.absolutePath)
+            assertTrue(result.isError)
+            assertTrue((result as ProjectValidator.ValidationResult.Error).message.contains("not empty"))
         } finally {
             existingNonEmptyDir.deleteRecursively()
         }

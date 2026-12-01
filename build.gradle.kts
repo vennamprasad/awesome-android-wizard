@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "prasad.vennam.awesomeandroidwizard"
-version = "1.1.1"
+version = "1.1.2"
 
 repositories {
     mavenCentral()
@@ -32,7 +32,7 @@ intellijPlatform {
     pluginConfiguration {
         id = "prasad.vennam.awesomeandroidwizard"
         name = "Awesome Android Wizard"
-        version = "1.1.1"
+        version = "1.1.2"
         vendor {
             name = "Prasad Vennam"
             email = "vennamprasad@gmail.com"
@@ -55,6 +55,13 @@ intellijPlatform {
             </ul>
         """.trimIndent()
         changeNotes = """
+            <h3>1.1.2 - Safer Generation, Complete Theme Palettes & Wizard State Synchronization</h3>
+            <ul>
+                <li><b>Safer Project Generation:</b> Generates into a temporary staging directory and publishes only after success, with clear failure feedback and destination preservation.</li>
+                <li><b>Complete Material 3 Palettes:</b> Adds preset-specific secondary, tertiary, and tinted surface roles with readable foreground colors.</li>
+                <li><b>Reliable Wizard State:</b> Preserves selections across architecture changes and switches to the custom archetype when users manually edit preset options.</li>
+                <li><b>Stronger Validation:</b> Prevents overwriting existing files and reports project-location validation problems before generation.</li>
+            </ul>
             <h3>1.1.1 - Unified Generator Architecture, Architecture Boundary Guard & Enterprise Diagnostics UX</h3>
             <ul>
                 <li><b>Unified Generator Engine:</b> Centralized package detection, dependency injection, and settings registration in <code>GeneratorUtils</code> across all 9 module and slice generators.</li>

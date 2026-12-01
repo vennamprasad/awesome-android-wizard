@@ -1,5 +1,6 @@
 package prasad.vennam.awesomeandroidwizard.ui.steps
 
+import prasad.vennam.awesomeandroidwizard.model.ArchetypeBlueprint
 import prasad.vennam.awesomeandroidwizard.model.ArchitectureType
 import prasad.vennam.awesomeandroidwizard.model.WizardModel
 import com.intellij.ui.components.JBCheckBox
@@ -28,6 +29,13 @@ class ArchitectureStep(private val model: WizardModel) : JPanel(BorderLayout()) 
     private val featuresContainer = JPanel(FlowLayout(FlowLayout.LEFT, 6, 6))
 
     private val archRadios = mutableMapOf<ArchitectureType, JRadioButton>()
+    private var savedModularSelections: ModularSelections? = null
+
+    private data class ModularSelections(
+        val coreModules: Set<String>,
+        val features: Set<String>,
+        val useConventionPlugins: Boolean
+    )
 
     init {
         border = BorderFactory.createEmptyBorder(15, 20, 15, 20)
@@ -52,8 +60,7 @@ class ArchitectureStep(private val model: WizardModel) : JPanel(BorderLayout()) 
             val radio = JRadioButton("<html><b>${arch.displayName}</b> - <small color='#888888'>${arch.description}</small></html>")
             radio.isSelected = arch == model.architecture
             radio.addActionListener {
-                model.architecture = arch
-                updateModulesForArchitecture(arch)
+                updateArchitecture(arch)
             }
             archRadios[arch] = radio
             archGroup.add(radio)
@@ -65,6 +72,7 @@ class ArchitectureStep(private val model: WizardModel) : JPanel(BorderLayout()) 
         gbc.gridy = 2
         conventionPluginsBox.addActionListener {
             model.useConventionPlugins = conventionPluginsBox.isSelected
+            model.archetype = ArchetypeBlueprint.CUSTOM
         }
         mainPanel.add(conventionPluginsBox, gbc)
 
@@ -91,6 +99,7 @@ class ArchitectureStep(private val model: WizardModel) : JPanel(BorderLayout()) 
                 } else {
                     model.selectedCoreModules.remove(modId)
                 }
+                model.archetype = ArchetypeBlueprint.CUSTOM
             }
             coreModuleCheckboxes[modId] = cb
             corePanel.add(cb)
@@ -153,12 +162,17 @@ class ArchitectureStep(private val model: WizardModel) : JPanel(BorderLayout()) 
 
     private fun addFeature(name: String) {
         if (model.addFeature(name)) {
+            model.archetype = ArchetypeBlueprint.CUSTOM
             renderFeatureChips()
         }
     }
 
     private fun removeFeature(name: String) {
+        val featureCount = model.featureModules.size
         model.removeFeature(name)
+        if (model.featureModules.size != featureCount) {
+            model.archetype = ArchetypeBlueprint.CUSTOM
+        }
         renderFeatureChips()
     }
 
@@ -194,43 +208,68 @@ class ArchitectureStep(private val model: WizardModel) : JPanel(BorderLayout()) 
         featuresContainer.repaint()
     }
 
-    private fun updateModulesForArchitecture(arch: ArchitectureType) {
-        val isSingle = arch == ArchitectureType.SINGLE_MODULE
-        conventionPluginsBox.isEnabled = !isSingle
-        newFeatureField.isEnabled = !isSingle
-        addFeatureButton.isEnabled = !isSingle
+    private fun updateArchitecture(arch: ArchitectureType) {
+        val previousArchitecture = model.architecture
+        if (previousArchitecture == arch) return
 
-        for ((id, cb) in coreModuleCheckboxes) {
-            cb.isEnabled = !isSingle
-            if (isSingle) {
-                cb.isSelected = false
-                model.selectedCoreModules.remove(id)
-            } else {
-                cb.isSelected = true
-                model.selectedCoreModules.add(id)
-            }
-        }
-
-        if (isSingle) {
+        if (arch == ArchitectureType.SINGLE_MODULE) {
+            savedModularSelections = ModularSelections(
+                coreModules = model.selectedCoreModules.toSet(),
+                features = model.featureModules.toSet(),
+                useConventionPlugins = model.useConventionPlugins
+            )
+            model.selectedCoreModules.clear()
             model.featureModules.clear()
-        } else if (model.featureModules.isEmpty()) {
-            model.featureModules.add("home")
+        } else if (previousArchitecture == ArchitectureType.SINGLE_MODULE) {
+            val savedSelections = savedModularSelections
+            model.selectedCoreModules.clear()
+            model.featureModules.clear()
+            if (savedSelections != null) {
+                model.selectedCoreModules.addAll(savedSelections.coreModules)
+                model.featureModules.addAll(savedSelections.features)
+                model.useConventionPlugins = savedSelections.useConventionPlugins
+            } else {
+                model.selectedCoreModules.addAll(coreModuleCheckboxes.keys)
+                model.featureModules.add("home")
+            }
+            savedModularSelections = null
         }
-        renderFeatureChips()
+
+        model.architecture = arch
+        model.archetype = ArchetypeBlueprint.CUSTOM
+        updateModulesForArchitecture(arch)
     }
 
-    fun refreshFromModel() {
-        archRadios[model.architecture]?.isSelected = true
-        val isSingle = model.architecture == ArchitectureType.SINGLE_MODULE
+    private fun updateModulesForArchitecture(arch: ArchitectureType) {
+        val isSingle = arch == ArchitectureType.SINGLE_MODULE
         conventionPluginsBox.isEnabled = !isSingle
         conventionPluginsBox.isSelected = model.useConventionPlugins && !isSingle
         newFeatureField.isEnabled = !isSingle
         addFeatureButton.isEnabled = !isSingle
 
-        for ((id, cb) in coreModuleCheckboxes) {
-            cb.isEnabled = !isSingle
-            cb.isSelected = !isSingle && model.selectedCoreModules.contains(id)
+        for ((id, checkbox) in coreModuleCheckboxes) {
+            checkbox.isEnabled = !isSingle
+            checkbox.isSelected = !isSingle && model.selectedCoreModules.contains(id)
         }
         renderFeatureChips()
+    }
+
+    fun refreshFromModel() {
+        if (model.archetype != ArchetypeBlueprint.CUSTOM) {
+            savedModularSelections = null
+        } else if (
+            model.architecture == ArchitectureType.SINGLE_MODULE &&
+            savedModularSelections == null &&
+            (model.selectedCoreModules.isNotEmpty() || model.featureModules.isNotEmpty())
+        ) {
+            savedModularSelections = ModularSelections(
+                coreModules = model.selectedCoreModules.toSet(),
+                features = model.featureModules.toSet(),
+                useConventionPlugins = model.useConventionPlugins
+            )
+        }
+
+        archRadios[model.architecture]?.isSelected = true
+        updateModulesForArchitecture(model.architecture)
     }
 }

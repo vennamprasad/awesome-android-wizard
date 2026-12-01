@@ -112,8 +112,9 @@ object ProjectValidator {
                 return ValidationResult.Error("Permission denied: directory is not writable (${file.absolutePath}).")
             }
             val children = file.listFiles()
-            if (children != null && children.isNotEmpty()) {
-                return ValidationResult.Warning("Directory already exists and is not empty (${children.size} items found).")
+                ?: return ValidationResult.Error("Unable to inspect the existing project directory (${file.absolutePath}).")
+            if (children.isNotEmpty()) {
+                return ValidationResult.Error("Directory already exists and is not empty (${children.size} items found). Choose an empty directory to prevent overwriting files.")
             }
         } else {
             var parent: File? = file.parentFile

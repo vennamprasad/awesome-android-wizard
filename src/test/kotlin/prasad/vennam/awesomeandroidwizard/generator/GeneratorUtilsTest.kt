@@ -156,4 +156,18 @@ class GeneratorUtilsTest {
         assertTrue(file.exists())
         assertEquals("class Sample", file.readText())
     }
+
+    @Test
+    fun testCreateFileDoesNotOverwriteExistingContent() {
+        val directory = tempFolder.newFolder("createFileConflictTest")
+        val existingFile = File(directory, "README.md").apply {
+            writeText("user-owned content")
+        }
+
+        assertThrows(java.nio.file.FileAlreadyExistsException::class.java) {
+            GeneratorUtils.createFile(directory, existingFile.name, "generated content")
+        }
+
+        assertEquals("user-owned content", existingFile.readText())
+    }
 }

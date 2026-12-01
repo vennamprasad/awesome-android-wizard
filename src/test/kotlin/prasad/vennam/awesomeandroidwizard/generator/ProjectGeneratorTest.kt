@@ -5,6 +5,9 @@ import prasad.vennam.awesomeandroidwizard.model.ArchitectureType
 import prasad.vennam.awesomeandroidwizard.model.DiFramework
 import prasad.vennam.awesomeandroidwizard.model.NetworkingFramework
 import prasad.vennam.awesomeandroidwizard.model.WizardModel
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -15,6 +18,54 @@ class ProjectGeneratorTest {
 
     @get:Rule
     val tempFolder = TemporaryFolder()
+
+    @Test
+    fun testGenerateRejectsNonEmptyTargetWithoutReplacingFiles() {
+        val targetDir = tempFolder.newFolder("ExistingApp")
+        val existingReadme = File(targetDir, "README.md").apply {
+            writeText("user-owned content")
+        }
+        val model = WizardModel(projectLocation = targetDir.absolutePath)
+
+        assertThrows(IllegalArgumentException::class.java) {
+            ProjectGenerator.generate(model)
+        }
+
+        assertEquals("user-owned content", existingReadme.readText())
+    }
+
+    @Test
+    fun testGenerateFailureDoesNotLeavePartialProject() {
+        val targetDir = File(tempFolder.root, "FailedApp")
+        val model = WizardModel(
+            projectLocation = targetDir.absolutePath,
+            packageName = "com.example.\u0000invalid"
+        )
+
+        assertThrows(IllegalArgumentException::class.java) {
+            ProjectGenerator.generate(model)
+        }
+
+        assertFalse(targetDir.exists())
+        assertEquals(0, tempFolder.root.listFiles()?.size)
+    }
+
+    @Test
+    fun testGenerateFailurePreservesExistingEmptyDestination() {
+        val targetDir = tempFolder.newFolder("ExistingEmptyApp")
+        val model = WizardModel(
+            projectLocation = targetDir.absolutePath,
+            packageName = "com.example.\u0000invalid"
+        )
+
+        assertThrows(IllegalArgumentException::class.java) {
+            ProjectGenerator.generate(model)
+        }
+
+        assertTrue(targetDir.isDirectory)
+        assertEquals(0, targetDir.listFiles()?.size)
+        assertEquals(1, tempFolder.root.listFiles()?.size)
+    }
 
     @Test
     fun testGenerateMultiModuleCleanArchitectureWithCustomFeatures() {
