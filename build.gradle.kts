@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "prasad.vennam.awesomeandroidwizard"
-version = "1.1.2"
+version = "1.2.0"
 
 repositories {
     mavenCentral()
@@ -32,7 +32,7 @@ intellijPlatform {
     pluginConfiguration {
         id = "prasad.vennam.awesomeandroidwizard"
         name = "Awesome Android Wizard"
-        version = "1.1.2"
+        version = "1.2.0"
         vendor {
             name = "Prasad Vennam"
             email = "vennamprasad@gmail.com"
@@ -55,6 +55,12 @@ intellijPlatform {
             </ul>
         """.trimIndent()
         changeNotes = """
+            <h3>1.2.0 - Configuration Preview &amp; Reusable Blueprints</h3>
+            <ul>
+                <li><b>Detailed Configuration Preview:</b> Review selected modules, dependencies and versions, build plugins, SDK/toolchain settings, optional tooling, and configuration advisories before generating a project.</li>
+                <li><b>Reusable Wizard Blueprints:</b> Export and import wizard configurations to reuse team-approved project setups.</li>
+                <li><b>Theme Preview Improvements:</b> Preview light and dark palettes in context and safely handle incomplete custom seed-color input.</li>
+            </ul>
             <h3>1.1.2 - Safer Generation, Complete Theme Palettes & Wizard State Synchronization</h3>
             <ul>
                 <li><b>Safer Project Generation:</b> Generates into a temporary staging directory and publishes only after success, with clear failure feedback and destination preservation.</li>

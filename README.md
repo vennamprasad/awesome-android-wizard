@@ -5,7 +5,7 @@
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7F52FF.svg?logo=kotlin)](https://kotlinlang.org)
 [![AGP](https://img.shields.io/badge/AGP-9.4.1-34A853.svg?logo=android)](https://developer.android.com/build)
 [![Compose](https://img.shields.io/badge/Jetpack%20Compose-BOM%202026.09.00-4285F4.svg?logo=jetpackcompose)](https://developer.android.com/jetpack/compose)
-[![SDK](https://img.shields.io/badge/Compile%20SDK-37%20(Android%2017)-E8710A.svg)](https://developer.android.com/about/versions)
+[![SDK](https://img.shields.io/badge/Compile%20SDK-37.1%20(Android%2017)-E8710A.svg)](https://developer.android.com/about/versions)
 
 An enterprise-grade project and modular component scaffolding platform for **Android Studio** and **IntelliJ IDEA**. Enables mobile developers and engineering teams to generate production-ready, highly decoupled Android projects, feature modules, architectural slices, and multiplatform companions with zero boilerplate.
 
@@ -97,6 +97,11 @@ An enterprise-grade project and modular component scaffolding platform for **And
 - **Awesome Project Doctor** (<kbd>Ctrl+Alt+Shift+D</kbd>):
   - Deep-dive diagnostic tool scanning project configuration, SDK installations, Gradle Wrapper integrity, and circular module dependencies.
 
+### 9. 🔍 Review, Theme Preview & Reusable Team Blueprints
+- **Review before generation**: Inspect the module hierarchy, selected modules, generated dependencies and versions, build plugins, SDK/toolchain settings, optional tooling, and configuration advisories before creating the project.
+- **Reusable team blueprints**: Import or export wizard selections as `.aawblueprint` files to share project conventions across your team.
+- **Live theme previews**: Compare light and dark sample screens for built-in palettes or a custom seed color while configuring the project.
+
 ---
 
 ## 🏗 Architecture & Modules
@@ -171,21 +176,23 @@ The generated projects follow Google's official Android Architecture Guide and *
 2. **Step 1: Project Basics**:
    - Choose an Archetype (*Consumer App*, *Enterprise / Fintech*, *Minimal Prototype*, or *Custom*).
    - Enter Application Name, Package Name, and Destination Directory.
-   - Select Minimum SDK (API 26+) and Target/Compile SDK (API 37).
+   - Select Minimum SDK (API 24–35) and Target SDK (API 34–37); the generated Compile SDK is API 37.1 or higher as needed.
+   - Use **Import Team Blueprint…** or **Export Team Blueprint…** to load or share wizard selections in a `.aawblueprint` file.
 3. **Step 2: Architecture & Modules**:
    - Select Architecture Pattern (*Modular Clean Architecture (MVI)* or *MVVM*).
    - Toggle Core Modules (`:core:designsystem`, `:core:ui`, `:core:model`, `:core:data`, `:core:network`, `:core:database`, `:core:testing`).
    - Add custom dynamic feature module names (e.g., `home`, `feed`, `profile`, `checkout`).
 4. **Step 3: Device & Theme Setup**:
    - Select target form factor (*Mobile*, *Tablet & Foldables*, *Android TV*, or *Adaptive Universal*).
-   - Select theme color palette (*Dynamic Material You*, *Ocean Blue*, *Emerald Green*, etc.).
+   - Select a built-in theme palette or choose a custom seed color; preview the resulting light and dark sample screens.
 5. **Step 4: Tech Stack & Tooling**:
    - Dependency Injection: **Hilt / Dagger** or **Koin**.
    - Networking: **Retrofit 2** or **Ktor Client**.
    - Storage: **Room Database** or **None**.
    - DevOps & CI: Check GitHub Actions, Dependabot, and Detekt.
 6. **Step 5: Summary & Generate**:
-   - Review the generated module tree and click **Finish**.
+   - Review the generated module tree and configuration details, including modules, dependencies and versions, build plugins, SDK/toolchain settings, optional tooling, and any detected advisories. The preview refreshes as you change wizard selections.
+   - Click **Finish** to generate the project after reviewing the configuration.
    - The plugin scaffolds the complete project, configures Gradle wrapper binaries, and auto-detects `local.properties`.
 
 ---
