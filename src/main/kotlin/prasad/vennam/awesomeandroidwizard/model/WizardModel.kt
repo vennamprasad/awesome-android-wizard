@@ -144,6 +144,13 @@ enum class ColorPreset(
         "0xFF404EAA", "0xFFFFFFFF", "0xFFDDE1FF", "0xFF000D61", "0xFF535D7E",
         "0xFFB9C3FF", "0xFF202F8A", "0xFF323F99", "0xFFDDE1FF", "0xFFBEC6E0",
         "0xFFDDE1F7", "0xFF64517D", "0xFFEADDFF", "0xFF3C456E", "0xFFD0BCFF", "0xFF4B3A64"
+    ),
+    CUSTOM_SEED(
+        "Custom Seed Color",
+        "Build a light and dark palette from your own seed color",
+        "0xFF6750A4", "0xFFFFFFFF", "0xFFEADDFF", "0xFF21005D", "0xFF625B71",
+        "0xFFD0BCFF", "0xFF381E72", "0xFF4F378B", "0xFFEADDFF", "0xFFCCC2DC",
+        "0xFFE8DEF8", "0xFF7D5260", "0xFFFFD8E4", "0xFF4A4458", "0xFFEFB8C8", "0xFF633B48"
     );
 
     val onSecondaryLightHex: String get() = recommendedOnColor(secondaryLightHex)
@@ -212,6 +219,7 @@ data class WizardModel(
     var compileSdk: Int = prasad.vennam.awesomeandroidwizard.config.AwesomeVersions.COMPILE_SDK,
     var targetFormFactor: TargetFormFactor = TargetFormFactor.MOBILE,
     var colorPreset: ColorPreset = ColorPreset.DYNAMIC,
+    var customSeedColor: String = "#6750A4",
     var cornerStyle: CornerStyle = CornerStyle.ROUNDED,
     var archetype: ArchetypeBlueprint = ArchetypeBlueprint.STARTUP,
     var architecture: ArchitectureType = ArchitectureType.MODULAR_CLEAN_MVI,
@@ -237,6 +245,13 @@ data class WizardModel(
         "home"
     )
 ) {
+    val compileSdkMinor: Int
+        get() = if (compileSdk == prasad.vennam.awesomeandroidwizard.config.AwesomeVersions.COMPILE_SDK) {
+            prasad.vennam.awesomeandroidwizard.config.AwesomeVersions.COMPILE_SDK_MINOR
+        } else {
+            0
+        }
+
     fun getFormattedPackagePath(): String {
         return packageName.replace(".", "/")
     }

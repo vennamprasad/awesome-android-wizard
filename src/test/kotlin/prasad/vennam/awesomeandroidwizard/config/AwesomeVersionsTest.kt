@@ -12,6 +12,7 @@ class AwesomeVersionsTest {
         assertFalse(AwesomeVersions.KOTLIN.isBlank())
         assertFalse(AwesomeVersions.COMPOSE_BOM.isBlank())
         assertTrue(AwesomeVersions.COMPILE_SDK >= 37)
+        assertTrue(AwesomeVersions.COMPILE_SDK_MINOR >= 1)
         assertTrue(AwesomeVersions.TARGET_SDK >= 35)
         assertTrue(AwesomeVersions.MIN_SDK >= 24)
 
@@ -20,6 +21,15 @@ class AwesomeVersionsTest {
         managed.forEach { (key, version) ->
             assertFalse("Version for key $key must not be blank", version.isBlank())
         }
+    }
+
+    @Test
+    fun testCompileSdkBlockIncludesRequiredMinorApiLevel() {
+        val block = AwesomeVersions.compileSdkBlock(indentation = "    ")
+
+        assertTrue(block.contains("version = release(37) {"))
+        assertTrue(block.contains("minorApiLevel = 1"))
+        assertFalse(block.contains("compileSdk = 37"))
     }
 
     @Test

@@ -2,10 +2,18 @@ package prasad.vennam.awesomeandroidwizard.ui.steps
 
 import prasad.vennam.awesomeandroidwizard.model.ArchetypeBlueprint
 import prasad.vennam.awesomeandroidwizard.model.WizardModel
+import prasad.vennam.awesomeandroidwizard.model.WizardBlueprint
+import prasad.vennam.awesomeandroidwizard.model.WizardBlueprintCodec
+import com.intellij.openapi.fileChooser.FileChooser
 import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory
+import com.intellij.openapi.fileChooser.FileChooserFactory
+import com.intellij.openapi.fileChooser.FileSaverDescriptor
+import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.ComboBox
+import com.intellij.openapi.ui.Messages
 import com.intellij.openapi.ui.TextBrowseFolderListener
 import com.intellij.openapi.ui.TextFieldWithBrowseButton
+import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.ui.components.JBCheckBox
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.JBTextField
@@ -15,16 +23,20 @@ import java.awt.GridBagLayout
 import java.awt.GridLayout
 import java.awt.Insets
 import java.io.File
+import java.io.IOException
+import java.io.InputStreamReader
+import java.io.OutputStreamWriter
 import javax.swing.BorderFactory
 import javax.swing.ButtonGroup
 import com.intellij.icons.AllIcons
 import prasad.vennam.awesomeandroidwizard.model.ProjectValidator
+import javax.swing.JButton
 import javax.swing.JPanel
 import javax.swing.JRadioButton
 import javax.swing.event.DocumentEvent
 import javax.swing.event.DocumentListener
 
-class ProjectBasicsStep(private val model: WizardModel) : JPanel(BorderLayout()) {
+class ProjectBasicsStep(private val model: WizardModel, private val project: Project? = null) : JPanel(BorderLayout()) {
 
     private val nameField = JBTextField(model.projectName)
     private val packageField = JBTextField(model.packageName)
@@ -44,6 +56,7 @@ class ProjectBasicsStep(private val model: WizardModel) : JPanel(BorderLayout())
     private var isUpdatingInternally = false
 
     var onValidationChanged: ((ProjectValidator.ValidationResult) -> Unit)? = null
+    var onBlueprintImported: (() -> Unit)? = null
 
     init {
         border = BorderFactory.createEmptyBorder(15, 20, 15, 20)
@@ -142,7 +155,75 @@ class ProjectBasicsStep(private val model: WizardModel) : JPanel(BorderLayout())
         formPanel.add(errorLabel, gbc)
 
         add(formPanel, BorderLayout.NORTH)
+        val blueprintActions = JPanel(java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 6, 4)).apply {
+            add(JButton("Import Team Blueprint…").apply {
+                addActionListener { importBlueprint() }
+            })
+            add(JButton("Export Team Blueprint…").apply {
+                addActionListener { exportBlueprint() }
+            })
+        }
+        add(blueprintActions, BorderLayout.SOUTH)
         validateInputs()
+    }
+
+    private fun importBlueprint() {
+        val descriptor = FileChooserDescriptorFactory.createSingleFileDescriptor().apply {
+            title = "Import Team Blueprint"
+            description = "Choose an Awesome Android Wizard blueprint file"
+        }
+        val file = FileChooser.chooseFile(descriptor, project, null) ?: return
+        if (!file.extension.equals(WizardBlueprintCodec.FILE_EXTENSION, ignoreCase = true)) {
+            Messages.showErrorDialog(this, "Choose a .${WizardBlueprintCodec.FILE_EXTENSION} file.", "Invalid Blueprint File")
+            return
+        }
+
+        try {
+            require(file.length <= 1_048_576) { "Blueprint files must be no larger than 1 MB." }
+            val blueprint = file.inputStream.use { input ->
+                WizardBlueprintCodec.read(InputStreamReader(input, Charsets.UTF_8))
+            }
+            val confirmed = Messages.showYesNoDialog(
+                this,
+                "Import this team configuration? Project name, package name, and save location will be kept as they are.",
+                "Apply Team Blueprint",
+                Messages.getQuestionIcon()
+            )
+            if (confirmed != Messages.YES) return
+
+            blueprint.applyTo(model)
+            refreshFromModel()
+            onBlueprintImported?.invoke()
+            Messages.showInfoMessage(this, "Team blueprint imported successfully.", "Blueprint Imported")
+        } catch (e: Exception) {
+            Messages.showErrorDialog(
+                this,
+                e.message ?: "The selected blueprint could not be read.",
+                "Blueprint Import Failed"
+            )
+        }
+    }
+
+    private fun exportBlueprint() {
+        val descriptor = FileSaverDescriptor(
+            "Export Team Blueprint",
+            "Choose where to save this reusable wizard configuration",
+            WizardBlueprintCodec.FILE_EXTENSION
+        )
+        val destination = FileChooserFactory.getInstance()
+            .createSaveFileDialog(descriptor, project)
+            .save(null as VirtualFile?, "team-blueprint.${WizardBlueprintCodec.FILE_EXTENSION}") ?: return
+
+        try {
+            destination.file.outputStream().use { output ->
+                OutputStreamWriter(output, Charsets.UTF_8).use { writer ->
+                    WizardBlueprintCodec.write(WizardBlueprint.fromModel(model), writer)
+                }
+            }
+            Messages.showInfoMessage(this, "Team blueprint saved to:\n${destination.file.absolutePath}", "Blueprint Exported")
+        } catch (e: IOException) {
+            Messages.showErrorDialog(this, e.message ?: "The blueprint could not be saved.", "Blueprint Export Failed")
+        }
     }
 
     fun validateInputs(): ProjectValidator.ValidationResult {

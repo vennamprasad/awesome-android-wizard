@@ -93,6 +93,13 @@ object ProjectValidator {
         return ValidationResult.Valid
     }
 
+    fun validateCustomSeedColor(seedHex: String): ValidationResult =
+        if (ThemePalette.normalizeSeedHex(seedHex) != null) {
+            ValidationResult.Valid
+        } else {
+            ValidationResult.Error("Custom theme seed color must be a 6-digit hex value, such as #6750A4.")
+        }
+
     fun validateProjectLocation(path: String): ValidationResult {
         val trimmed = path.trim()
         if (trimmed.isEmpty()) {

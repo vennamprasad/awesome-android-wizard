@@ -90,6 +90,14 @@ class ProjectValidatorTest {
     }
 
     @Test
+    fun testCustomSeedColorValidation() {
+        assertTrue(ProjectValidator.validateCustomSeedColor("#6750A4").isValid)
+        assertTrue(ProjectValidator.validateCustomSeedColor("ffAbCd").isValid)
+        assertTrue(ProjectValidator.validateCustomSeedColor("#12FG45").isError)
+        assertTrue(ProjectValidator.validateCustomSeedColor("#12345").isError)
+    }
+
+    @Test
     fun testProjectLocationValidation() {
         // Empty
         assertTrue(ProjectValidator.validateProjectLocation("").isError)

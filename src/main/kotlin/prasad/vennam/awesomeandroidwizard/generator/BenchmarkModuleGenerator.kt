@@ -32,7 +32,7 @@ plugins {
 
 android {
     namespace = "$basePackage.benchmark"
-    compileSdk = ${prasad.vennam.awesomeandroidwizard.config.AwesomeVersions.COMPILE_SDK}
+    ${prasad.vennam.awesomeandroidwizard.config.AwesomeVersions.compileSdkBlock(indentation = "    ")}
 
     defaultConfig {
         minSdk = 28

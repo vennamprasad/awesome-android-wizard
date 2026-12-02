@@ -1,5 +1,6 @@
 package prasad.vennam.awesomeandroidwizard.generator.templates
 
+import prasad.vennam.awesomeandroidwizard.config.AwesomeVersions
 import prasad.vennam.awesomeandroidwizard.model.*
 
 object ModulesTemplate {
@@ -39,7 +40,7 @@ ${if (model.diFramework == DiFramework.HILT) "    alias(libs.plugins.hilt)\n    
 
 android {
     namespace = "${model.packageName}"
-    compileSdk = ${model.compileSdk}
+    ${AwesomeVersions.compileSdkBlock(model.compileSdk, model.compileSdkMinor, "    ")}
 
     defaultConfig {
         applicationId = "${model.packageName}"
@@ -471,7 +472,7 @@ plugins {
 
 android {
     namespace = "${model.packageName}.core.ui"
-    compileSdk = ${model.compileSdk}
+    ${AwesomeVersions.compileSdkBlock(model.compileSdk, model.compileSdkMinor, "    ")}
 
     defaultConfig {
         minSdk = ${model.minSdk}
@@ -586,7 +587,7 @@ plugins {
 
 android {
     namespace = "${model.packageName}.core.designsystem"
-    compileSdk = ${model.compileSdk}
+    ${AwesomeVersions.compileSdkBlock(model.compileSdk, model.compileSdkMinor, "    ")}
 
     defaultConfig {
         minSdk = ${model.minSdk}
@@ -824,6 +825,7 @@ val AwesomeTypography = Typography(
 
     fun generateDesignSystemColor(model: WizardModel): String {
         val cp = model.colorPreset
+        val palette = ThemePalette.from(cp, model.customSeedColor)
         return """
 package ${model.packageName}.core.designsystem.theme
 
@@ -834,51 +836,51 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 // Core Brand Palette (${cp.displayName})
-val PrimaryLight = Color(${cp.primaryLightHex})
-val OnPrimaryLight = Color(${cp.onPrimaryLightHex})
-val PrimaryContainerLight = Color(${cp.primaryContainerLightHex})
-val OnPrimaryContainerLight = Color(${cp.onPrimaryContainerLightHex})
+val PrimaryLight = Color(${palette.primaryLightHex})
+val OnPrimaryLight = Color(${palette.onPrimaryLightHex})
+val PrimaryContainerLight = Color(${palette.primaryContainerLightHex})
+val OnPrimaryContainerLight = Color(${palette.onPrimaryContainerLightHex})
 
-val SecondaryLight = Color(${cp.secondaryLightHex})
-val OnSecondaryLight = Color(${cp.onSecondaryLightHex})
-val SecondaryContainerLight = Color(${cp.secondaryContainerLightHex})
-val OnSecondaryContainerLight = Color(${cp.onSecondaryContainerLightHex})
+val SecondaryLight = Color(${palette.secondaryLightHex})
+val OnSecondaryLight = Color(${palette.onSecondaryLightHex})
+val SecondaryContainerLight = Color(${palette.secondaryContainerLightHex})
+val OnSecondaryContainerLight = Color(${palette.onSecondaryContainerLightHex})
 
-val TertiaryLight = Color(${cp.tertiaryLightHex})
-val OnTertiaryLight = Color(${cp.onTertiaryLightHex})
-val TertiaryContainerLight = Color(${cp.tertiaryContainerLightHex})
-val OnTertiaryContainerLight = Color(${cp.onTertiaryContainerLightHex})
+val TertiaryLight = Color(${palette.tertiaryLightHex})
+val OnTertiaryLight = Color(${palette.onTertiaryLightHex})
+val TertiaryContainerLight = Color(${palette.tertiaryContainerLightHex})
+val OnTertiaryContainerLight = Color(${palette.onTertiaryContainerLightHex})
 
-val BackgroundLight = Color(${cp.backgroundLightHex})
+val BackgroundLight = Color(${palette.backgroundLightHex})
 val OnBackgroundLight = Color(0xFF1C1B1F)
-val SurfaceLight = Color(${cp.surfaceLightHex})
+val SurfaceLight = Color(${palette.surfaceLightHex})
 val OnSurfaceLight = Color(0xFF1C1B1F)
-val SurfaceVariantLight = Color(${cp.surfaceVariantLightHex})
+val SurfaceVariantLight = Color(${palette.surfaceVariantLightHex})
 val OnSurfaceVariantLight = Color(0xFF49454F)
-val OutlineLight = Color(${cp.outlineLightHex})
+val OutlineLight = Color(${palette.outlineLightHex})
 
-val PrimaryDark = Color(${cp.primaryDarkHex})
-val OnPrimaryDark = Color(${cp.onPrimaryDarkHex})
-val PrimaryContainerDark = Color(${cp.primaryContainerDarkHex})
-val OnPrimaryContainerDark = Color(${cp.onPrimaryContainerDarkHex})
+val PrimaryDark = Color(${palette.primaryDarkHex})
+val OnPrimaryDark = Color(${palette.onPrimaryDarkHex})
+val PrimaryContainerDark = Color(${palette.primaryContainerDarkHex})
+val OnPrimaryContainerDark = Color(${palette.onPrimaryContainerDarkHex})
 
-val SecondaryDark = Color(${cp.secondaryDarkHex})
-val OnSecondaryDark = Color(${cp.onSecondaryDarkHex})
-val SecondaryContainerDark = Color(${cp.secondaryContainerDarkHex})
-val OnSecondaryContainerDark = Color(${cp.onSecondaryContainerDarkHex})
+val SecondaryDark = Color(${palette.secondaryDarkHex})
+val OnSecondaryDark = Color(${palette.onSecondaryDarkHex})
+val SecondaryContainerDark = Color(${palette.secondaryContainerDarkHex})
+val OnSecondaryContainerDark = Color(${palette.onSecondaryContainerDarkHex})
 
-val TertiaryDark = Color(${cp.tertiaryDarkHex})
-val OnTertiaryDark = Color(${cp.onTertiaryDarkHex})
-val TertiaryContainerDark = Color(${cp.tertiaryContainerDarkHex})
-val OnTertiaryContainerDark = Color(${cp.onTertiaryContainerDarkHex})
+val TertiaryDark = Color(${palette.tertiaryDarkHex})
+val OnTertiaryDark = Color(${palette.onTertiaryDarkHex})
+val TertiaryContainerDark = Color(${palette.tertiaryContainerDarkHex})
+val OnTertiaryContainerDark = Color(${palette.onTertiaryContainerDarkHex})
 
-val BackgroundDark = Color(${cp.backgroundDarkHex})
+val BackgroundDark = Color(${palette.backgroundDarkHex})
 val OnBackgroundDark = Color(0xFFE6E1E5)
-val SurfaceDark = Color(${cp.surfaceDarkHex})
+val SurfaceDark = Color(${palette.surfaceDarkHex})
 val OnSurfaceDark = Color(0xFFE6E1E5)
-val SurfaceVariantDark = Color(${cp.surfaceVariantDarkHex})
+val SurfaceVariantDark = Color(${palette.surfaceVariantDarkHex})
 val OnSurfaceVariantDark = Color(0xFFCAC4D0)
-val OutlineDark = Color(${cp.outlineDarkHex})
+val OutlineDark = Color(${palette.outlineDarkHex})
 
 /**
  * Extended Semantic Colors (Success, Warning, Info).
@@ -1297,7 +1299,7 @@ plugins {
 
 android {
     namespace = "${model.packageName}.core.network"
-    ${if (!model.useConventionPlugins) "compileSdk = ${model.compileSdk}\n    defaultConfig {\n        minSdk = ${model.minSdk}\n    }" else ""}
+    ${if (!model.useConventionPlugins) "${AwesomeVersions.compileSdkBlock(model.compileSdk, model.compileSdkMinor, "    ")}\n    defaultConfig {\n        minSdk = ${model.minSdk}\n    }" else ""}
 }
 
 dependencies {
@@ -1361,7 +1363,7 @@ plugins {
 
 android {
     namespace = "${model.packageName}.core.data"
-    ${if (!model.useConventionPlugins) "compileSdk = ${model.compileSdk}\n    defaultConfig {\n        minSdk = ${model.minSdk}\n    }" else ""}
+    ${if (!model.useConventionPlugins) "${AwesomeVersions.compileSdkBlock(model.compileSdk, model.compileSdkMinor, "    ")}\n    defaultConfig {\n        minSdk = ${model.minSdk}\n    }" else ""}
 }
 
 dependencies {
@@ -1420,7 +1422,7 @@ ${if (model.diFramework == DiFramework.HILT) "    alias(libs.plugins.hilt)\n    
 
 android {
     namespace = "${model.packageName}.feature.$sanitized"
-    ${if (!model.useConventionPlugins) "compileSdk = ${model.compileSdk}\n    defaultConfig { minSdk = ${model.minSdk} }\n    buildFeatures { compose = true }" else ""}
+    ${if (!model.useConventionPlugins) "${AwesomeVersions.compileSdkBlock(model.compileSdk, model.compileSdkMinor, "    ")}\n    defaultConfig { minSdk = ${model.minSdk} }\n    buildFeatures { compose = true }" else ""}
 }
 
 dependencies {
@@ -1692,7 +1694,7 @@ plugins {
 
 android {
     namespace = "${model.packageName}.core.database"
-    ${if (!model.useConventionPlugins) "compileSdk = ${model.compileSdk}\n    defaultConfig { minSdk = ${model.minSdk} }" else ""}
+    ${if (!model.useConventionPlugins) "${AwesomeVersions.compileSdkBlock(model.compileSdk, model.compileSdkMinor, "    ")}\n    defaultConfig { minSdk = ${model.minSdk} }" else ""}
 }
 
 dependencies {
@@ -1788,7 +1790,7 @@ plugins {
 
 android {
     namespace = "${model.packageName}.core.testing"
-    ${if (!model.useConventionPlugins) "compileSdk = ${model.compileSdk}\n    defaultConfig { minSdk = ${model.minSdk} }" else ""}
+    ${if (!model.useConventionPlugins) "${AwesomeVersions.compileSdkBlock(model.compileSdk, model.compileSdkMinor, "    ")}\n    defaultConfig { minSdk = ${model.minSdk} }" else ""}
 }
 
 dependencies {
@@ -1868,4 +1870,3 @@ object AwesomeTestTags {
 }
 """.trimIndent()
 }
-

@@ -88,7 +88,7 @@ plugins {
 
 android {
     namespace = "$basePackage.core.$sanitized"
-    compileSdk = ${prasad.vennam.awesomeandroidwizard.config.AwesomeVersions.COMPILE_SDK}
+    ${prasad.vennam.awesomeandroidwizard.config.AwesomeVersions.compileSdkBlock(indentation = "    ")}
     defaultConfig { minSdk = ${prasad.vennam.awesomeandroidwizard.config.AwesomeVersions.MIN_SDK} }
 }
 
@@ -128,7 +128,7 @@ plugins {
 
 android {
     namespace = "$basePackage.core.$sanitized"
-    compileSdk = ${prasad.vennam.awesomeandroidwizard.config.AwesomeVersions.COMPILE_SDK}
+    ${prasad.vennam.awesomeandroidwizard.config.AwesomeVersions.compileSdkBlock(indentation = "    ")}
     defaultConfig { minSdk = ${prasad.vennam.awesomeandroidwizard.config.AwesomeVersions.MIN_SDK} }
     buildFeatures { compose = true }
 }

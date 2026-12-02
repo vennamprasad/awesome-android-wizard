@@ -33,7 +33,7 @@ plugins {
 
 android {
     namespace = "$autoPackage"
-    compileSdk = ${prasad.vennam.awesomeandroidwizard.config.AwesomeVersions.COMPILE_SDK}
+    ${prasad.vennam.awesomeandroidwizard.config.AwesomeVersions.compileSdkBlock(indentation = "    ")}
 
     defaultConfig {
         applicationId = "$autoPackage"

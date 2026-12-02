@@ -254,7 +254,10 @@ class ArchitectureStep(private val model: WizardModel) : JPanel(BorderLayout()) 
         renderFeatureChips()
     }
 
-    fun refreshFromModel() {
+    fun refreshFromModel(resetSavedSelections: Boolean = false) {
+        if (resetSavedSelections) {
+            savedModularSelections = null
+        }
         if (model.archetype != ArchetypeBlueprint.CUSTOM) {
             savedModularSelections = null
         } else if (

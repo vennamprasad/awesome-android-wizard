@@ -2,13 +2,28 @@ package prasad.vennam.awesomeandroidwizard.generator
 
 import org.junit.Assert.*
 import org.junit.Test
+import prasad.vennam.awesomeandroidwizard.generator.templates.BuildLogicTemplate
 import prasad.vennam.awesomeandroidwizard.generator.templates.ModulesTemplate
 import prasad.vennam.awesomeandroidwizard.model.ArchetypeBlueprint
 import prasad.vennam.awesomeandroidwizard.model.ArchitectureType
 import prasad.vennam.awesomeandroidwizard.model.ColorPreset
+import prasad.vennam.awesomeandroidwizard.model.ThemePalette
 import prasad.vennam.awesomeandroidwizard.model.WizardModel
 
 class GeneratorTemplateTest {
+
+    @Test
+    fun testGeneratedAndroidModulesCompileAgainstRequiredMinorApiLevel() {
+        val model = WizardModel()
+        val conventionPlugin = BuildLogicTemplate.generateKotlinAndroidExtension(model)
+        val directApp = ModulesTemplate.generateAppBuildGradle(model.copy(useConventionPlugins = false))
+
+        for (generated in listOf(conventionPlugin, directApp)) {
+            assertTrue(generated.contains("version = release(37) {"))
+            assertTrue(generated.contains("minorApiLevel = 1"))
+            assertFalse(generated.contains("compileSdk = 37"))
+        }
+    }
 
     @Test
     fun testSingleModuleMainActivityDoesNotCallTabsFirstOrImportDesignSystem() {
@@ -52,34 +67,36 @@ class GeneratorTemplateTest {
     @Test
     fun testColorPresetsGenerateBrandRolesWithReadableForegrounds() {
         for (preset in ColorPreset.entries) {
-            val generated = ModulesTemplate.generateDesignSystemColor(WizardModel(colorPreset = preset))
+            val model = WizardModel(colorPreset = preset)
+            val palette = ThemePalette.from(preset, model.customSeedColor)
+            val generated = ModulesTemplate.generateDesignSystemColor(model)
 
-            assertTrue(generated.contains("val SecondaryContainerLight = Color(${preset.secondaryContainerLightHex})"))
-            assertTrue(generated.contains("val TertiaryLight = Color(${preset.tertiaryLightHex})"))
-            assertTrue(generated.contains("val SecondaryContainerDark = Color(${preset.secondaryContainerDarkHex})"))
-            assertTrue(generated.contains("val TertiaryDark = Color(${preset.tertiaryDarkHex})"))
-            assertTrue(generated.contains("val BackgroundLight = Color(${preset.backgroundLightHex})"))
-            assertTrue(generated.contains("val SurfaceVariantLight = Color(${preset.surfaceVariantLightHex})"))
-            assertTrue(generated.contains("val BackgroundDark = Color(${preset.backgroundDarkHex})"))
-            assertTrue(generated.contains("val SurfaceVariantDark = Color(${preset.surfaceVariantDarkHex})"))
+            assertTrue(generated.contains("val SecondaryContainerLight = Color(${palette.secondaryContainerLightHex})"))
+            assertTrue(generated.contains("val TertiaryLight = Color(${palette.tertiaryLightHex})"))
+            assertTrue(generated.contains("val SecondaryContainerDark = Color(${palette.secondaryContainerDarkHex})"))
+            assertTrue(generated.contains("val TertiaryDark = Color(${palette.tertiaryDarkHex})"))
+            assertTrue(generated.contains("val BackgroundLight = Color(${palette.backgroundLightHex})"))
+            assertTrue(generated.contains("val SurfaceVariantLight = Color(${palette.surfaceVariantLightHex})"))
+            assertTrue(generated.contains("val BackgroundDark = Color(${palette.backgroundDarkHex})"))
+            assertTrue(generated.contains("val SurfaceVariantDark = Color(${palette.surfaceVariantDarkHex})"))
 
             val foregroundPairs = listOf(
-                preset.primaryLightHex to preset.onPrimaryLightHex,
-                preset.primaryContainerLightHex to preset.onPrimaryContainerLightHex,
-                preset.secondaryLightHex to preset.onSecondaryLightHex,
-                preset.secondaryContainerLightHex to preset.onSecondaryContainerLightHex,
-                preset.tertiaryLightHex to preset.onTertiaryLightHex,
-                preset.tertiaryContainerLightHex to preset.onTertiaryContainerLightHex,
-                preset.backgroundLightHex to "0xFF1C1B1F",
-                preset.surfaceVariantLightHex to "0xFF49454F",
-                preset.primaryDarkHex to preset.onPrimaryDarkHex,
-                preset.primaryContainerDarkHex to preset.onPrimaryContainerDarkHex,
-                preset.secondaryDarkHex to preset.onSecondaryDarkHex,
-                preset.secondaryContainerDarkHex to preset.onSecondaryContainerDarkHex,
-                preset.tertiaryDarkHex to preset.onTertiaryDarkHex,
-                preset.tertiaryContainerDarkHex to preset.onTertiaryContainerDarkHex,
-                preset.backgroundDarkHex to "0xFFE6E1E5",
-                preset.surfaceVariantDarkHex to "0xFFCAC4D0"
+                palette.primaryLightHex to palette.onPrimaryLightHex,
+                palette.primaryContainerLightHex to palette.onPrimaryContainerLightHex,
+                palette.secondaryLightHex to palette.onSecondaryLightHex,
+                palette.secondaryContainerLightHex to palette.onSecondaryContainerLightHex,
+                palette.tertiaryLightHex to palette.onTertiaryLightHex,
+                palette.tertiaryContainerLightHex to palette.onTertiaryContainerLightHex,
+                palette.backgroundLightHex to "0xFF1C1B1F",
+                palette.surfaceVariantLightHex to "0xFF49454F",
+                palette.primaryDarkHex to palette.onPrimaryDarkHex,
+                palette.primaryContainerDarkHex to palette.onPrimaryContainerDarkHex,
+                palette.secondaryDarkHex to palette.onSecondaryDarkHex,
+                palette.secondaryContainerDarkHex to palette.onSecondaryContainerDarkHex,
+                palette.tertiaryDarkHex to palette.onTertiaryDarkHex,
+                palette.tertiaryContainerDarkHex to palette.onTertiaryContainerDarkHex,
+                palette.backgroundDarkHex to "0xFFE6E1E5",
+                palette.surfaceVariantDarkHex to "0xFFCAC4D0"
             )
             for ((background, foreground) in foregroundPairs) {
                 assertTrue(
@@ -87,6 +104,33 @@ class GeneratorTemplateTest {
                     contrastRatio(background, foreground) >= 4.5
                 )
             }
+        }
+    }
+
+    @Test
+    fun testCustomSeedColorsGenerateDifferentAccessibleThemes() {
+        val firstModel = WizardModel(colorPreset = ColorPreset.CUSTOM_SEED, customSeedColor = "#E53935")
+        val secondModel = WizardModel(colorPreset = ColorPreset.CUSTOM_SEED, customSeedColor = "#1976D2")
+
+        val firstTheme = ModulesTemplate.generateDesignSystemColor(firstModel)
+        val secondTheme = ModulesTemplate.generateDesignSystemColor(secondModel)
+
+        assertTrue(firstTheme.contains("val PrimaryLight = Color(0xFFE53935)"))
+        assertTrue(secondTheme.contains("val PrimaryLight = Color(0xFF1976D2)"))
+        assertNotEquals(firstTheme, secondTheme)
+        assertTrue(ThemePalette.from(ColorPreset.CUSTOM_SEED, firstModel.customSeedColor).minimumBrandTextContrastRatio() >= 4.5)
+        assertTrue(ThemePalette.from(ColorPreset.CUSTOM_SEED, secondModel.customSeedColor).minimumBrandTextContrastRatio() >= 4.5)
+    }
+
+    @Test
+    fun testCustomSeedValidationAndExtremeColorsRemainAccessible() {
+        assertEquals("#FFABCD", ThemePalette.normalizeSeedHex(" #ffAbCd "))
+        assertNull(ThemePalette.normalizeSeedHex("#12FG45"))
+        assertNull(ThemePalette.normalizeSeedHex("#12345"))
+
+        for (seed in listOf("#000000", "#FFFFFF", "#808080", "#FFFF00")) {
+            val palette = ThemePalette.from(ColorPreset.CUSTOM_SEED, seed)
+            assertTrue("Seed $seed produces insufficient text contrast", palette.minimumBrandTextContrastRatio() >= 4.5)
         }
     }
 

@@ -324,9 +324,11 @@ class ProjectGeneratorTest {
         }
 
         // 2. Verify compileSdk and minSdk are configured in :core:data and :core:network
-        assertTrue(coreDataBuild.contains("compileSdk = 37"))
+        assertTrue(coreDataBuild.contains("version = release(37) {"))
+        assertTrue(coreDataBuild.contains("minorApiLevel = 1"))
         assertTrue(coreDataBuild.contains("minSdk = 24"))
-        assertTrue(coreNetworkBuild.contains("compileSdk = 37"))
+        assertTrue(coreNetworkBuild.contains("version = release(37) {"))
+        assertTrue(coreNetworkBuild.contains("minorApiLevel = 1"))
         assertTrue(coreNetworkBuild.contains("minSdk = 24"))
     }
 }

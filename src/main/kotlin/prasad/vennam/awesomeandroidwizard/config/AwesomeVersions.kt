@@ -22,10 +22,23 @@ object AwesomeVersions {
     // 2. Android SDK Boundaries
     // =========================================================================
     const val COMPILE_SDK: Int = 37
+    const val COMPILE_SDK_MINOR: Int = 1
     const val TARGET_SDK: Int = 36
     const val MIN_SDK: Int = 26
     const val WEAR_MIN_SDK: Int = 30
     const val AUTOMOTIVE_MIN_SDK: Int = 26
+
+    fun compileSdkBlock(
+        compileSdk: Int = COMPILE_SDK,
+        minorApiLevel: Int = if (compileSdk == COMPILE_SDK) COMPILE_SDK_MINOR else 0,
+        indentation: String = ""
+    ): String = listOf(
+        "compileSdk {",
+        "${indentation}    version = release($compileSdk) {",
+        "${indentation}        minorApiLevel = $minorApiLevel",
+        "${indentation}    }",
+        "$indentation}"
+    ).joinToString("\n")
 
     // =========================================================================
     // 3. AndroidX & Jetpack Core

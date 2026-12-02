@@ -1,5 +1,6 @@
 package prasad.vennam.awesomeandroidwizard.generator.templates
 
+import prasad.vennam.awesomeandroidwizard.config.AwesomeVersions
 import prasad.vennam.awesomeandroidwizard.model.WizardModel
 
 object BuildLogicTemplate {
@@ -75,7 +76,7 @@ internal fun Project.configureKotlinAndroid(
     applicationExtension: ApplicationExtension,
 ) {
     applicationExtension.apply {
-        compileSdk = ${model.compileSdk}
+        ${AwesomeVersions.compileSdkBlock(model.compileSdk, model.compileSdkMinor, "        ")}
 
         defaultConfig {
             minSdk = ${model.minSdk}
@@ -99,7 +100,7 @@ internal fun Project.configureKotlinAndroid(
     libraryExtension: LibraryExtension,
 ) {
     libraryExtension.apply {
-        compileSdk = ${model.compileSdk}
+        ${AwesomeVersions.compileSdkBlock(model.compileSdk, model.compileSdkMinor, "        ")}
 
         defaultConfig {
             minSdk = ${model.minSdk}
@@ -229,4 +230,3 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
 }
 """.trimIndent()
 }
-

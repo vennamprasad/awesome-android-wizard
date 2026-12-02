@@ -1,6 +1,7 @@
 package prasad.vennam.awesomeandroidwizard.ui
 
 import prasad.vennam.awesomeandroidwizard.generator.ProjectGenerator
+import prasad.vennam.awesomeandroidwizard.model.ColorPreset
 import prasad.vennam.awesomeandroidwizard.model.WizardModel
 import prasad.vennam.awesomeandroidwizard.ui.steps.ArchitectureStep
 import prasad.vennam.awesomeandroidwizard.ui.steps.DeviceAndThemeStep
@@ -32,7 +33,7 @@ class AwesomeWizardDialog(private val project: Project?) : DialogWrapper(project
     private val cardLayout = CardLayout()
     private val contentPanel = JPanel(cardLayout)
 
-    private val step1 = ProjectBasicsStep(model)
+    private val step1 = ProjectBasicsStep(model, project)
     private val step2 = ArchitectureStep(model)
     private val step3 = DeviceAndThemeStep(model)
     private val step4 = TechStackStep(model)
@@ -50,6 +51,11 @@ class AwesomeWizardDialog(private val project: Project?) : DialogWrapper(project
             if (currentStep == 0 && ::nextButton.isInitialized) {
                 nextButton.isEnabled = !it.isError
             }
+        }
+        step1.onBlueprintImported = {
+            step2.refreshFromModel(resetSavedSelections = true)
+            step3.refreshFromModel()
+            step4.refreshFromModel()
         }
         init()
         updateStepUI()
@@ -144,6 +150,14 @@ class AwesomeWizardDialog(private val project: Project?) : DialogWrapper(project
     }
 
     override fun doOKAction() {
+        if (model.colorPreset == ColorPreset.CUSTOM_SEED) {
+            val seedValidation = ProjectValidator.validateCustomSeedColor(model.customSeedColor)
+            if (seedValidation is ProjectValidator.ValidationResult.Error) {
+                Messages.showErrorDialog(contentPanel, seedValidation.message, "Invalid Theme Color")
+                return
+            }
+        }
+
         val preflight = ProjectValidator.validateAll(
             model.projectName,
             model.packageName,
